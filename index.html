@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Mood Cards — Couple Edition</title>
+  <meta name="theme-color" content="#7c3aed">
+  <style>
+    :root{
+      --bg: linear-gradient(145deg,#ffedd5 0%, #fce7f3 40%, #e0f2fe 80%);
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted:#64748b;
+      --accent1:#7c3aed; /* ungu */
+      --accent2:#06b6d4; /* cyan */
+      --accent3:#f59e0b; /* amber */
+      --accent4:#ef4444; /* merah */
+      --ring: #94a3b8;
+      --shadow: 0 10px 25px rgba(2,6,23,.15);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      background: var(--bg) fixed;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .wrap{
+      max-width: 980px; margin: 0 auto; padding: clamp(14px, 3vw, 28px);
+    }
+    header{
+      display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+    .title{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:46px;height:46px;border-radius:14px;
+      display:grid;place-items:center;font-size:28px;
+      background: radial-gradient(120% 120% at 0% 0%, #fff 0, #fde68a 40%, #fde68a00 60%), conic-gradient(from 180deg,#ef4444,#f59e0b,#10b981,#06b6d4,#8b5cf6,#ef4444);
+      box-shadow: var(--shadow);
+    }
+    h1{font-size: clamp(20px, 3.6vw, 28px); margin:0; line-height:1.15}
+    .subtitle{font-size:13px;color:var(--muted);margin-top:2px}
+    .actions{display:flex; gap:8px; flex-wrap:wrap}
+    button, .btn{
+      appearance:none; border:1px solid #0000; background:#fff; color:var(--text);
+      padding:10px 14px; border-radius:12px; font-weight:600; cursor:pointer;
+      box-shadow: var(--shadow);
+      transition: transform .06s ease, box-shadow .15s ease, background .2s ease;
+      font-size:14px;
+    }
+    button:active{ transform: translateY(1px) scale(.99) }
+    .btn-primary{ background:linear-gradient(135deg,var(--accent1),#22c55e); color:white; border:none }
+    .btn-ghost{ background:rgba(255,255,255,.7); backdrop-filter:saturate(160%) blur(6px) }
+    .grid{
+      display:grid; gap:14px;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media (min-width:720px){
+      .grid{ grid-template-columns: repeat(4, 1fr); }
+    }
+    .card{
+      aspect-ratio: 1/1.15;
+      border-radius: var(--radius);
+      background: var(--card);
+      outline: 2px solid rgba(255,255,255,.6);
+      box-shadow: var(--shadow);
+      display:grid; place-items:center;
+      position:relative; isolation:isolate;
+      overflow:hidden; cursor:pointer;
+      user-select:none;
+      transition: transform .15s ease, box-shadow .2s ease;
+    }
+    .card:active{ transform: translateY(2px) scale(.99) }
+    .emoji{
+      font-size: clamp(44px, 10vw, 70px);
+      filter: drop-shadow(0 6px 12px rgba(2,6,23,.15));
+      transform: translateY(0);
+      transition: transform .15s ease;
+    }
+    .card:hover .emoji{ transform: translateY(-4px) }
+    .tag{
+      position:absolute; top:10px; left:10px;
+      font-size:12px; padding:6px 10px; border-radius:999px; color:#fff; font-weight:700; letter-spacing:.2px;
+      box-shadow: var(--shadow);
+    }
+    .tag.q{ background: linear-gradient(135deg,var(--accent2),#22c55e)}
+    .tag.l{ background: linear-gradient(135deg,var(--accent3),#f97316)}
+    .tag.r{ background: linear-gradient(135deg,var(--accent4),#f43f5e)}
+    .tag.d{ background: linear-gradient(135deg,var(--accent1),#06b6d4)}
+    .hint{
+      position:absolute; bottom:10px; right:10px;
+      font-size:12px; color:var(--muted); background:rgba(255,255,255,.75); padding:6px 10px; border-radius:999px;
+      backdrop-filter: blur(4px) saturate(150%);
+    }
+    /* Sheet */
+    .sheet{
+      position: fixed; inset: 0; display:none;
+      align-items: flex-end; z-index: 40;
+      background: rgba(2,6,23,.36);
+    }
+    .sheet.open{ display:flex; animation: fadeIn .18s ease }
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .panel{
+      width:100%; border-top-left-radius: 20px; border-top-right-radius:20px;
+      background: #fff; box-shadow: 0 -20px 40px rgba(2,6,23,.25);
+      padding:16px 14px 18px; max-height: 85vh; overflow:auto;
+      animation: slideUp .22s ease;
+    }
+    @keyframes slideUp{from{transform:translateY(12px)}to{transform:translateY(0)}}
+    .chip{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:#f1f5f9; color:#0f172a; font-weight:700; margin-bottom:8px;
+    }
+    .qbox{
+      border:1px dashed var(--ring); border-radius:16px; padding:14px; background: #fafafa;
+      font-size: clamp(18px, 3.5vw, 22px); line-height:1.4; margin:8px 0 12px;
+    }
+    .controls{ display:flex; gap:8px; flex-wrap:wrap; }
+    .controls .btn{ flex:1 1 auto }
+    .muted{ color:var(--muted); font-size:12px }
+    .toolbar{
+      margin: 10px 0 4px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap
+    }
+    .select{
+      border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; background:#fff; font-weight:700;
+      box-shadow: var(--shadow);
+    }
+    .footer-note{ text-align:center; font-size:12px; color:var(--muted); margin-top:14px }
+    .hidden{ display:none !important }
+    /* Toast */
+    .toast{ position: fixed; left:50%; transform:translateX(-50%); bottom:14px; z-index:50;
+      background:#0f172a; color:#fff; padding:10px 14px; border-radius:10px; box-shadow: var(--shadow); font-size:14px; display:none }
+    .toast.show{ display:block; animation: fadeIn .15s ease }
+    /* Floating Random */
+    .fab{
+      position: fixed; right:16px; bottom:18px; z-index:35;
+      width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+      background: conic-gradient(from 0deg, #06b6d4, #22c55e, #f59e0b, #ef4444, #8b5cf6, #06b6d4);
+      color:white; font-size:24px; border:none; box-shadow: var(--shadow); cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div class="logo">💞</div>
+        <div>
+          <h1>Mood Cards — Couple Edition</h1>
+          <div class="subtitle">Klik emoji → pertanyaan/tantangan sesuai mood • Mobile friendly</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="btn-reset">Reset History</button>
+        <button class="btn btn-primary" id="btn-export">Backup (JSON)</button>
+        <label class="btn btn-ghost" style="cursor:pointer">
+          Import
+          <input id="file-import" type="file" accept="application/json" hidden>
+        </label>
+      </div>
+    </header>
+
+    <main class="grid" id="grid">
+      <!-- 😂 FUN -->
+      <div class="card" data-mood="fun" style="background:linear-gradient(180deg,#fff,#fff), radial-gradient(120% 60% at 0% 0%, #fde68a60 0,#0000 60%), radial-gradient(120% 60% at 100% 100%, #fca5a560 0,#0000 60%);">
+        <span class="tag l">😂 Lucu</span>
+        <div class="emoji" aria-hidden="true">😂</div>
+        <div class="hint">Tap untuk acak</div>
+      </div>
+      <!-- 😍 ROMANCE -->
+      <div class="card" data-mood="romance" style="background:linear-gradient(180deg,#fff,#fff), radial-gradient(120% 60% at 0% 100%, #fecaca70 0,#0000 60%), radial-gradient(120% 60% at 100% 0%, #fda4af70 0,#0000 60%);">
+        <span class="tag r">😍 Romantis</span>
+        <div class="emoji" aria-hidden="true">😍</div>
+        <div class="hint">Tap untuk acak</div>
+      </div>
+      <!-- 🤔 DEEP -->
+      <div class="card" data-mood="deep" style="background:linear-gradient(180deg,#fff,#fff), radial-gradient(120% 60% at 0% 100%, #c7d2fe70 0,#0000 60%), radial-gradient(120% 60% at 100% 0%, #a5f3fc70 0,#0000 60%);">
+        <span class="tag d">🤔 Deep Talk</span>
+        <div class="emoji" aria-hidden="true">🤔</div>
+        <div class="hint">Tap untuk acak</div>
+      </div>
+      <!-- 😴 CHILL -->
+      <div class="card" data-mood="chill" style="background:linear-gradient(180deg,#fff,#fff), radial-gradient(120% 60% at 0% 0%, #bbf7d060 0,#0000 60%), radial-gradient(120% 60% at 100% 100%, #bae6fd60 0,#0000 60%);">
+        <span class="tag q">😴 Santai</span>
+        <div class="emoji" aria-hidden="true">😴</div>
+        <div class="hint">Tap untuk acak</div>
+      </div>
+    </main>
+
+    <div class="footer-note">Tip: tekan tombol 🌈 di pojok kanan bawah untuk <b>Random Mood</b>.</div>
+  </div>
+
+  <!-- Floating Random Mood -->
+  <button class="fab" id="btn-random" title="Random Mood">🌈</button>
+
+  <!-- Sheet -->
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="panel">
+      <div class="toolbar">
+        <div class="chip" id="mood-chip">🎲 Mood</div>
+        <select class="select" id="select-mood" title="Ganti mood">
+          <option value="fun">😂 Lucu</option>
+          <option value="romance">😍 Romantis</option>
+          <option value="deep">🤔 Deep Talk</option>
+          <option value="chill">😴 Santai</option>
+        </select>
+      </div>
+      <div class="qbox" id="qbox" tabindex="0">…</div>
+      <div class="muted" id="progress">1 / 1</div>
+      <div class="controls" style="margin-top:10px">
+        <button class="btn" id="btn-prev">⏮️ Sebelumnya</button>
+        <button class="btn btn-primary" id="btn-next">🎲 Acak Lagi</button>
+        <button class="btn" id="btn-copy">📋 Salin</button>
+        <button class="btn" id="btn-share">📤 Share</button>
+        <button class="btn" id="btn-close">✖️ Tutup</button>
+      </div>
+      <details style="margin-top:12px">
+        <summary><b>Tambah/Edit daftar pertanyaan</b></summary>
+        <p class="muted">Format: satu baris satu item. Simpan untuk mood yang aktif.</p>
+        <textarea id="editor" rows="8" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace"></textarea>
+        <div class="actions" style="margin-top:8px">
+          <button class="btn" id="btn-load">Muat ke Editor</button>
+          <button class="btn btn-primary" id="btn-save">Simpan Mood Ini</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Disalin!</div>
+
+  <script>
+    // ====== Data Default (bisa diubah dari editor) ======
+    const defaults = {
+      fun: [
+        "Kalau hewan peliharaan kita bisa ngomong, kira-kira dia bakal ngadu apa tentang kita? 😅",
+        "Kita tukar HP selama 5 menit, aplikasi apa yang paling kamu takut aku buka? 🤭",
+        "Kalau kita jadi duo super hero, nama tim kita apa?",
+        "Sebutkan 3 hal receh tapi bikin kamu hepi banget!",
+        "Tiru gaya ketawa pasanganmu selama 10 detik. 😂",
+        "Tantangan: selfie dengan ekspresi paling absurd sekarang juga!",
+        "Apa julukan kocak yang cocok buat aku?",
+        "Kalau hidup kita film kartun, judul episodenya malam ini apa?",
+        "Gaya joget andalan kamu kalau dapat kabar baik?",
+        "Siapa paling sering minta jajan? Jelaskan pembelaanmu!"
+      ],
+      romance: [
+        "Tantangan: tulis pesan cinta 10 kata buatku. 💌",
+        "Sebut tiga hal kecil dariku yang kamu suka banget.",
+        "Ceritakan momen saat kamu merasa paling disayang olehku.",
+        "Ajak aku kencan impian versi hemat tapi berkesan. Rencananya?",
+        "Tantangan: peluk 20 detik tanpa bicara. Setelahnya ceritakan rasanya. 🤗",
+        "Kalau kita liburan mendadak akhir pekan ini, ke mana dan ngapain?",
+        "Apa bahasa cintamu malam ini? (sentuhan/quality time/words/acts/gifts)",
+        "Hal romantis sederhana yang ingin kamu coba bareng aku?",
+        "Pesan suara 5 detik berisi panggilan sayang paling lucu. Kirim sekarang! 🫶",
+        "Satu kebiasaan baikku yang ingin kamu puji hari ini?"
+      ],
+      deep: [
+        "Kapan terakhir kali kamu merasa benar-benar didengar? Ceritakan.",
+        "Nilai/kepercayaan apa yang paling kamu jaga dalam hubungan?",
+        "Hal sulit apa yang kamu pelajari tentang cinta dari pengalamanmu?",
+        "Apa ketakutan terbesarmu dalam hubungan, dan bagaimana aku bisa membantumu merasa aman?",
+        "Jika 1 tahun ke depan berjalan ideal, hubungan kita seperti apa?",
+        "Kapan kamu butuh ruang sendiri, dan tanda apa yang perlu aku pahami?",
+        "Batasan sehat apa yang ingin kita sepakati bersama?",
+        "Hal yang belum sempat kamu ucapkan terima kasih padaku?",
+        "Kebiasaan kecil apa dariku yang kamu harap tidak berubah?",
+        "Bagaimana cara kita bertengkar yang tetap saling menghormati?"
+      ],
+      chill: [
+        "Minuman favorit buat nemenin ngobrol panjang?",
+        "Pilih: malam hujan + film atau jalan sore + senja?",
+        "Playlist lagu 3 judul untuk mood hari ini?",
+        "Kalau sekarang teleport, kamu mau ke mana dalam 1 jam?",
+        "Cemilan andalan anti debat?",
+        "Tentukan dress code warna kita untuk besok.",
+        "Pilih satu: pijat tangan, pijat bahu, atau pelukan lama. 😴",
+        "Sebut tiga hal yang kamu syukuri hari ini.",
+        "Ritual kecil sebelum tidur yang bikin kamu tenang?",
+        "Foto bareng benda random di sekitar yang warna-warni."
+      ]
+    };
+
+    // ====== Storage Util ======
+    const KEY = "moodcards-v1";
+    const state = {
+      data: loadData(),
+      history: [],
+      cursor: -1,
+      currentMood: "fun"
+    };
+
+    function loadData(){
+      try{
+        const raw = localStorage.getItem(KEY);
+        if(!raw) return structuredClone(defaults);
+        const parsed = JSON.parse(raw);
+        // merge defaults if new keys added
+        for(const k of Object.keys(defaults)){
+          if(!Array.isArray(parsed[k])) parsed[k] = [...defaults[k]];
+        }
+        return parsed;
+      }catch(e){
+        console.warn("Reset data, invalid JSON.", e);
+        return structuredClone(defaults);
+      }
+    }
+    function saveData(){
+      localStorage.setItem(KEY, JSON.stringify(state.data));
+    }
+
+    // ====== Elements ======
+    const sheet = document.getElementById("sheet");
+    const qbox = document.getElementById("qbox");
+    const moodChip = document.getElementById("mood-chip");
+    const progress = document.getElementById("progress");
+    const selectMood = document.getElementById("select-mood");
+    const toast = document.getElementById("toast");
+    const editor = document.getElementById("editor");
+
+    // ====== Helpers ======
+    const vibrate = (ms=20) => { try{ if(navigator.vibrate) navigator.vibrate(ms) }catch{} };
+    const randItem = (arr) => arr[Math.floor(Math.random()*arr.length)];
+    const showToast = (msg="Disalin!")=>{
+      toast.textContent = msg;
+      toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"), 1200);
+    };
+    const openSheet = ()=> sheet.classList.add("open");
+    const closeSheet = ()=> sheet.classList.remove("open");
+    const updateChip = (m)=> {
+      const map = {fun:"😂 Lucu", romance:"😍 Romantis", deep:"🤔 Deep Talk", chill:"😴 Santai"};
+      moodChip.textContent = map[m] || "🎲 Mood";
+      selectMood.value = m;
+    };
+    const setQuestion = (mood, text, pushHistory=true)=>{
+      state.currentMood = mood;
+      updateChip(mood);
+      qbox.textContent = text;
+      qbox.focus({preventScroll:false});
+      if(pushHistory){
+        // truncate forward history if user branched
+        if(state.cursor < state.history.length - 1){
+          state.history = state.history.slice(0, state.cursor+1);
+        }
+        state.history.push({mood, text});
+        state.cursor = state.history.length - 1;
+      }
+      progress.textContent = `${state.cursor+1} / ${state.history.length}`;
+    };
+    const nextRandom = (mood=null)=>{
+      const m = mood || state.currentMood;
+      const list = state.data[m];
+      if(!list || list.length===0) { setQuestion(m, "Daftar kosong. Tambahkan dari editor.", true); return; }
+      setQuestion(m, randItem(list), true);
+      vibrate(18);
+    };
+
+    // ====== Card Clicks ======
+    document.querySelectorAll(".card").forEach(card=>{
+      card.addEventListener("click", ()=>{
+        const mood = card.dataset.mood;
+        nextRandom(mood);
+        openSheet();
+      });
+    });
+
+    // ====== Controls ======
+    document.getElementById("btn-next").addEventListener("click", ()=> nextRandom());
+    document.getElementById("btn-prev").addEventListener("click", ()=>{
+      if(state.cursor > 0){
+        state.cursor--;
+        const h = state.history[state.cursor];
+        setQuestion(h.mood, h.text, false);
+        vibrate(10);
+      }
+    });
+    document.getElementById("btn-close").addEventListener("click", closeSheet);
+    document.getElementById("btn-random").addEventListener("click", ()=>{
+      const moods = ["fun","romance","deep","chill"];
+      const mood = randItem(moods);
+      nextRandom(mood);
+      openSheet();
+      // mini confetti-emoji
+      miniBurst();
+    });
+    selectMood.addEventListener("change", (e)=>{
+      nextRandom(e.target.value);
+    });
+
+    // Copy & Share
+    document.getElementById("btn-copy").addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText(qbox.textContent.trim());
+        showToast("Pertanyaan disalin!");
+        vibrate(12);
+      }catch{
+        showToast("Gagal menyalin");
+      }
+    });
+    document.getElementById("btn-share").addEventListener("click", async ()=>{
+      const text = `Mood Cards (${selectMood.options[selectMood.selectedIndex].text}):\n${qbox.textContent.trim()}`;
+      if(navigator.share){
+        try{ await navigator.share({text}); } catch{}
+      }else{
+        try{ await navigator.clipboard.writeText(text); showToast("Tersalin untuk dibagikan"); }catch{}
+      }
+    });
+
+    // Reset & Backup/Import
+    document.getElementById("btn-reset").addEventListener("click", ()=>{
+      state.history = []; state.cursor = -1;
+      progress.textContent = "0 / 0";
+      showToast("History direset");
+    });
+
+    document.getElementById("btn-export").addEventListener("click", ()=>{
+      const blob = new Blob([JSON.stringify(state.data,null,2)], {type:"application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mood-cards-backup.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    document.getElementById("file-import").addEventListener("change", async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      const text = await file.text();
+      try{
+        const json = JSON.parse(text);
+        if(!json.fun||!json.romance||!json.deep||!json.chill) throw new Error("struktur tidak lengkap");
+        state.data = json; saveData();
+        showToast("Import sukses");
+      }catch(err){
+        showToast("Import gagal");
+        console.error(err);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    // Editor
+    document.getElementById("btn-load").addEventListener("click", ()=>{
+      const mood = state.currentMood;
+      editor.value = (state.data[mood]||[]).join("\n");
+      editor.focus();
+    });
+    document.getElementById("btn-save").addEventListener("click", ()=>{
+      const mood = state.currentMood;
+      const lines = editor.value.split("\n").map(s=>s.trim()).filter(Boolean);
+      state.data[mood] = lines;
+      saveData();
+      showToast("Daftar disimpan");
+    });
+
+    // Open sheet with backdrop click
+    sheet.addEventListener("click",(e)=>{ if(e.target===sheet) closeSheet(); });
+
+    // Keyboard (desktop)
+    window.addEventListener("keydown",(e)=>{
+      if(!sheet.classList.contains("open")) return;
+      if(e.key==="ArrowRight") nextRandom();
+      if(e.key==="ArrowLeft") document.getElementById("btn-prev").click();
+      if(e.key==="Escape") closeSheet();
+    });
+
+    // Mini emoji burst
+    function miniBurst(){
+      const n=10;
+      for(let i=0;i<n;i++){
+        const s=document.createElement("div");
+        s.textContent=["💥","✨","💖","🎉","🌟"][Math.floor(Math.random()*5)];
+        Object.assign(s.style,{
+          position:"fixed",
+          left:(window.innerWidth-70)+"px",
+          bottom:"70px",
+          pointerEvents:"none",
+          zIndex:60,
+          fontSize: (14+Math.random()*10)+"px",
+          transform:`translate(${(Math.random()*-80)-10}px,0)`,
+          opacity:.9
+        });
+        document.body.appendChild(s);
+        const dx=(Math.random()*-160)-30, dy=(Math.random()*-160)-60;
+        s.animate([{transform:`translate(0,0)`,opacity:.9},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],{duration:700+Math.random()*300, easing:"cubic-bezier(.2,.7,.2,1)"})
+        .finished.then(()=>s.remove());
+      }
+    }
+
+    // Start with empty state
+    progress.textContent = "0 / 0";
+  </script>
+</body>
+</html>
